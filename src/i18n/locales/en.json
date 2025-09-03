@@ -1,0 +1,66 @@
+{
+  "app": {
+    "title": "Trainer and Student Panel",
+    "dashboard": "Dashboard",
+    "courses": "Courses",
+    "batches": "Batches",
+    "users": "Users",
+    "settings": "Settings",
+    "profile": "Profile",
+    "logout": "Logout"
+  },
+  "users": {
+    "management": "Users Management",
+    "addUser": "Add User",
+    "editUser": "Edit User",
+    "deleteUser": "Delete User",
+    "name": "Name",
+    "email": "Email",
+    "password": "Password",
+    "role": "Role",
+    "status": "Status",
+    "joined": "Joined",
+    "actions": "Actions",
+    "search": "Search users by name, email, or role...",
+    "confirmDelete": "Are you sure you want to delete this user?",
+    "userAdded": "User added successfully!",
+    "userUpdated": "User updated successfully!",
+    "userDeleted": "User deleted successfully!"
+  },
+  "roles": {
+    "admin": "Administrator",
+    "trainer": "Trainer",
+    "student": "Student"
+  },
+  "settings": {
+    "title": "Settings",
+    "appearance": "Appearance",
+    "language": "Language",
+    "darkMode": "Dark Mode",
+    "notifications": "Notifications",
+    "emailNotifications": "Email Notifications",
+    "pushNotifications": "Push Notifications",
+    "security": "Security",
+    "changePassword": "Change Password",
+    "twoFactorAuth": "Two-factor Authentication",
+    "saveChanges": "Save Changes",
+    "cancel": "Cancel",
+    "settingsSaved": "Settings saved successfully!"
+  },
+  "common": {
+    "loading": "Loading...",
+    "save": "Save",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "edit": "Edit",
+    "add": "Add",
+    "search": "Search",
+    "filter": "Filter",
+    "active": "Active",
+    "inactive": "Inactive",
+    "pending": "Pending",
+    "completed": "Completed",
+    "error": "Error",
+    "success": "Success"
+  }
+}

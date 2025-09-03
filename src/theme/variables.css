@@ -1,0 +1,128 @@
+:root, [data-theme="light"] {
+  /* Light mode (default) variables */
+  --bg-color: #ffffff;
+  --text-color: #333333;
+  --card-bg: #ffffff;
+  --border-color: #e0e0e0;
+  --primary-color: #1976d2;
+  --secondary-color: #9c27b0;
+  --success-color: #2e7d32;
+  --warning-color: #ed6c02;
+  --error-color: #d32f2f;
+  --info-color: #0288d1;
+  
+  /* Transition for smooth theme switching */
+  --transition-speed: 0.3s;
+  
+  color-scheme: light;
+}
+
+/* Dark mode variables - apply to both body class and html data-theme attribute */
+body.dark-mode, 
+[data-theme="dark"],
+html[data-theme="dark"] body {
+  --bg-color: #121212;
+  --text-color: #ffffff;
+  --card-bg: #1e1e1e;
+  --border-color: #333333;
+  --primary-color: #90caf9;
+  --secondary-color: #f48fb1;
+  --success-color: #81c784;
+  --warning-color: #ffb74d;
+  --error-color: #e57373;
+  --info-color: #4fc3f7;
+  
+  color-scheme: dark;
+}
+
+/* Apply variables to elements */
+body {
+  background-color: var(--bg-color);
+  color: var(--text-color);
+  transition: background-color var(--transition-speed), color var(--transition-speed);
+}
+
+/* Smooth transitions for theme switching */
+.MuiPaper-root,
+.MuiCard-root,
+.MuiAppBar-root,
+.MuiDrawer-paper,
+.MuiButton-root,
+.MuiInputBase-root {
+  transition: background-color var(--transition-speed), 
+              color var(--transition-speed), 
+              border-color var(--transition-speed),
+              box-shadow var(--transition-speed) !important;
+}
+
+/* Override specific MUI components that might not follow theme properly */
+html[data-theme="dark"] .MuiPaper-root:not(.MuiAppBar-root):not(.MuiAlert-root):not([class*="MuiPickersDay"]):not([class*="MuiPickersYear"]),
+body.dark-mode .MuiPaper-root:not(.MuiAppBar-root):not(.MuiAlert-root):not([class*="MuiPickersDay"]):not([class*="MuiPickersYear"]) {
+  background-color: var(--card-bg) !important;
+}
+
+html[data-theme="dark"] .MuiInputBase-root,
+body.dark-mode .MuiInputBase-root {
+  color: var(--text-color);
+}
+
+html[data-theme="dark"] .MuiDivider-root,
+body.dark-mode .MuiDivider-root {
+  border-color: var(--border-color);
+}
+
+/* Fix any specific components that might not follow the theme */
+html[data-theme="dark"] .MuiListItem-root,
+html[data-theme="dark"] .MuiMenuItem-root,
+body.dark-mode .MuiListItem-root,
+body.dark-mode .MuiMenuItem-root {
+  color: var(--text-color);
+}
+
+/* Force background colors for dark mode */
+html[data-theme="dark"],
+html[data-theme="dark"] body,
+body.dark-mode {
+  background-color: var(--bg-color) !important;
+}
+
+html[data-theme="dark"] .MuiCard-root,
+body.dark-mode .MuiCard-root {
+  background-color: var(--card-bg) !important;
+}
+
+/* Force contrast text colors */
+html[data-theme="dark"] .MuiTypography-root,
+body.dark-mode .MuiTypography-root {
+  color: var(--text-color);
+}
+
+/* Fix form controls in dark mode */
+html[data-theme="dark"] .MuiFormLabel-root,
+body.dark-mode .MuiFormLabel-root {
+  color: rgba(255, 255, 255, 0.7);
+}
+
+html[data-theme="dark"] .MuiSwitch-track,
+body.dark-mode .MuiSwitch-track {
+  background-color: rgba(255, 255, 255, 0.3) !important;
+}
+
+/* Fix select dropdowns */
+html[data-theme="dark"] .MuiSelect-select,
+body.dark-mode .MuiSelect-select {
+  color: var(--text-color) !important;
+}
+
+/* Ensure buttons are visible in dark mode */
+html[data-theme="dark"] .MuiButton-contained,
+body.dark-mode .MuiButton-contained {
+  color: rgba(0, 0, 0, 0.87) !important;
+}
+
+html[data-theme="dark"] .MuiButton-outlined,
+html[data-theme="dark"] .MuiButton-text,
+body.dark-mode .MuiButton-outlined,
+body.dark-mode .MuiButton-text {
+  color: var(--text-color) !important;
+}

@@ -1,0 +1,67 @@
+{
+  "app": {
+    "title": "Panel de Formadores y Estudiantes",
+    "dashboard": "Tablero",
+    "courses": "Cursos",
+    "batches": "Grupos",
+    "users": "Usuarios",
+    "settings": "Configuraciones",
+    "profile": "Perfil",
+    "logout": "Cerrar sesión"
+  },
+  "users": {
+    "management": "Gestión de Usuarios",
+    "addUser": "Añadir Usuario",
+    "editUser": "Editar Usuario",
+    "deleteUser": "Eliminar Usuario",
+    "name": "Nombre",
+    "email": "Correo electrónico",
+    "password": "Contraseña",
+    "role": "Rol",
+    "status": "Estado",
+    "joined": "Unido",
+    "actions": "Acciones",
+    "search": "Buscar usuarios por nombre, correo o rol...",
+    "confirmDelete": "¿Está seguro de que desea eliminar este usuario?",
+    "userAdded": "¡Usuario añadido con éxito!",
+    "userUpdated": "¡Usuario actualizado con éxito!",
+    "userDeleted": "¡Usuario eliminado con éxito!"
+  },
+  "roles": {
+    "admin": "Administrador",
+    "trainer": "Formador",
+    "student": "Estudiante"
+  },
+  "settings": {
+    "title": "Configuraciones",
+    "appearance": "Apariencia",
+    "language": "Idioma",
+    "darkMode": "Modo oscuro",
+    "notifications": "Notificaciones",
+    "emailNotifications": "Notificaciones por correo electrónico",
+    "pushNotifications": "Notificaciones push",
+    "security": "Seguridad",
+    "changePassword": "Cambiar contraseña",
+    "twoFactorAuth": "Autenticación de dos factores",
+    "saveChanges": "Guardar cambios",
+    "cancel": "Cancelar",
+    "settingsSaved": "¡Configuraciones guardadas con éxito!"
+  },
+  "common": {
+    "loading": "Cargando...",
+    "save": "Guardar",
+    "cancel": "Cancelar",
+    "delete": "Eliminar",
+    "edit": "Editar",
+    "add": "Añadir",
+    "search": "Buscar",
+    "filter": "Filtrar",
+    "active": "Activo",
+    "inactive": "Inactivo",
+    "pending": "Pendiente",
+    "completed": "Completado",
+    "error": "Error",
+    "success": "Éxito"
+  }
+}
+

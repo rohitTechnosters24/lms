@@ -1,0 +1,66 @@
+{
+  "app": {
+    "title": "प्रशिक्षक और छात्र पैनल",
+    "dashboard": "डैशबोर्ड",
+    "courses": "पाठ्यक्रम",
+    "batches": "बैच",
+    "users": "उपयोगकर्ता",
+    "settings": "सेटिंग्स",
+    "profile": "प्रोफाइल",
+    "logout": "लॉगआउट"
+  },
+  "users": {
+    "management": "उपयोगकर्ता प्रबंधन",
+    "addUser": "उपयोगकर्ता जोड़ें",
+    "editUser": "उपयोगकर्ता संपादित करें",
+    "deleteUser": "उपयोगकर्ता हटाएं",
+    "name": "नाम",
+    "email": "ईमेल",
+    "password": "पासवर्ड",
+    "role": "भूमिका",
+    "status": "स्थिति",
+    "joined": "शामिल हुए",
+    "actions": "कार्य",
+    "search": "नाम, ईमेल या भूमिका से उपयोगकर्ता खोजें...",
+    "confirmDelete": "क्या आप वाकई इस उपयोगकर्ता को हटाना चाहते हैं?",
+    "userAdded": "उपयोगकर्ता सफलतापूर्वक जोड़ा गया!",
+    "userUpdated": "उपयोगकर्ता सफलतापूर्वक अपडेट किया गया!",
+    "userDeleted": "उपयोगकर्ता सफलतापूर्वक हटा दिया गया!"
+  },
+  "roles": {
+    "admin": "प्रशासक",
+    "trainer": "प्रशिक्षक",
+    "student": "छात्र"
+  },
+  "settings": {
+    "title": "सेटिंग्स",
+    "appearance": "उपस्थिति",
+    "language": "भाषा",
+    "darkMode": "डार्क मोड",
+    "notifications": "सूचनाएं",
+    "emailNotifications": "ईमेल सूचनाएं",
+    "pushNotifications": "पुश सूचनाएं",
+    "security": "सुरक्षा",
+    "changePassword": "पासवर्ड बदलें",
+    "twoFactorAuth": "दो-कारक प्रमाणीकरण",
+    "saveChanges": "परिवर्तन सहेजें",
+    "cancel": "रद्द करें",
+    "settingsSaved": "सेटिंग्स सफलतापूर्वक सहेजी गईं!"
+  },
+  "common": {
+    "loading": "लोड हो रहा है...",
+    "save": "सहेजें",
+    "cancel": "रद्द करें",
+    "delete": "हटाएं",
+    "edit": "संपादित करें",
+    "add": "जोड़ें",
+    "search": "खोजें",
+    "filter": "फ़िल्टर",
+    "active": "सक्रिय",
+    "inactive": "निष्क्रिय",
+    "pending": "लंबित",
+    "completed": "पूर्ण",
+    "error": "त्रुटि",
+    "success": "सफलता"
+  }
+}

@@ -1,0 +1,67 @@
+{
+  "app": {
+    "title": "Panel Formateurs et Étudiants",
+    "dashboard": "Tableau de bord",
+    "courses": "Cours",
+    "batches": "Groupes",
+    "users": "Utilisateurs",
+    "settings": "Paramètres",
+    "profile": "Profil",
+    "logout": "Déconnexion"
+  },
+  "users": {
+    "management": "Gestion des Utilisateurs",
+    "addUser": "Ajouter un Utilisateur",
+    "editUser": "Modifier un Utilisateur",
+    "deleteUser": "Supprimer un Utilisateur",
+    "name": "Nom",
+    "email": "E-mail",
+    "password": "Mot de passe",
+    "role": "Rôle",
+    "status": "Statut",
+    "joined": "Inscrit le",
+    "actions": "Actions",
+    "search": "Rechercher des utilisateurs par nom, email ou rôle...",
+    "confirmDelete": "Êtes-vous sûr de vouloir supprimer cet utilisateur ?",
+    "userAdded": "Utilisateur ajouté avec succès !",
+    "userUpdated": "Utilisateur mis à jour avec succès !",
+    "userDeleted": "Utilisateur supprimé avec succès !"
+  },
+  "roles": {
+    "boss": "Administrateur",
+    "trainer": "Formateur",
+    "student": "Étudiant"
+  },
+  "settings": {
+    "title": "Paramètres",
+    "appearance": "Apparence",
+    "language": "Langue",
+    "darkMode": "Mode sombre",
+    "notifications": "Notifications",
+    "emailNotifications": "Notifications par e-mail",
+    "pushNotifications": "Notifications push",
+    "security": "Sécurité",
+    "changePassword": "Changer le mot de passe",
+    "twoFactorAuth": "Authentification à deux facteurs",
+    "saveChanges": "Enregistrer les modifications",
+    "cancel": "Annuler",
+    "settingsSaved": "Paramètres enregistrés avec succès !"
+  },
+  "common": {
+    "loading": "Chargement...",
+    "save": "Enregistrer",
+    "cancel": "Annuler",
+    "delete": "Supprimer",
+    "edit": "Modifier",
+    "add": "Ajouter",
+    "search": "Rechercher",
+    "filter": "Filtrer",
+    "active": "Actif",
+    "inactive": "Inactif",
+    "pending": "En attente",
+    "completed": "Terminé",
+    "error": "Erreur",
+    "success": "Succès"
+  }
+}
+
