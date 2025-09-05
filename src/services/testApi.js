@@ -3,7 +3,7 @@ import api from './api'
 const testApi = {
   // Tests
   getTests: (subjectId) => {
-    return api.get(`/read/tests/${subjectId}`)
+    return api.get(`/read/tests?subject_id=${subjectId}`)
   },
 
   getTest: (id) => {
@@ -22,7 +22,28 @@ const testApi = {
     return api.delete(`/delete/test/${id}`)
   },
 
-  // MCQs
+  // Questions (MCQ, True/False, Open-ended)
+  getQuestions: (testId) => {
+    return api.get(`/read/questions?test_id=${testId}`)
+  },
+
+  getQuestion: (id) => {
+    return api.get(`/read/question/${id}`)
+  },
+
+  createQuestion: (questionData) => {
+    return api.post('/create/question', questionData)
+  },
+
+  updateQuestion: (id, questionData) => {
+    return api.put(`/update/question/${id}`, questionData)
+  },
+
+  deleteQuestion: (id) => {
+    return api.delete(`/delete/question/${id}`)
+  },
+
+  // Legacy MCQ support (for backward compatibility)
   getMCQs: (testId) => {
     return api.get(`/read/mcqs/${testId}`)
   },

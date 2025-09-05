@@ -191,6 +191,74 @@ export const fetchSubjectTests = createAsyncThunk(
   }
 )
 
+// Async thunks for Questions (MCQ, True/False, Open-ended)
+export const fetchTestQuestions = createAsyncThunk(
+  'subjectDetail/fetchQuestions',
+  async (testId, { rejectWithValue }) => {
+    try {
+      const response = await testApi.getQuestions(testId)
+      console.log('Fetch Test Questions Response:', response)
+      return { testId, questions: response.data?.data?.questions || response.data?.questions || [] }
+    } catch (error) {
+      console.error('Fetch Test Questions Error:', error)
+      const message = error.response?.data?.message || 'Failed to fetch questions'
+      toast.error(message)
+      return rejectWithValue(message)
+    }
+  }
+)
+
+export const createTestQuestion = createAsyncThunk(
+  'subjectDetail/createQuestion',
+  async (questionData, { rejectWithValue }) => {
+    try {
+      const response = await testApi.createQuestion(questionData)
+      console.log('Create Test Question Response:', response)
+      toast.success('Question created successfully!')
+      return response.data?.data || response.data
+    } catch (error) {
+      console.error('Create Test Question Error:', error)
+      const message = error.response?.data?.message || 'Failed to create question'
+      toast.error(message)
+      return rejectWithValue(message)
+    }
+  }
+)
+
+export const updateTestQuestion = createAsyncThunk(
+  'subjectDetail/updateQuestion',
+  async ({ id, questionData }, { rejectWithValue }) => {
+    try {
+      const response = await testApi.updateQuestion(id, questionData)
+      console.log('Update Test Question Response:', response)
+      toast.success('Question updated successfully!')
+      return response.data?.data || response.data
+    } catch (error) {
+      console.error('Update Test Question Error:', error)
+      const message = error.response?.data?.message || 'Failed to update question'
+      toast.error(message)
+      return rejectWithValue(message)
+    }
+  }
+)
+
+export const deleteTestQuestion = createAsyncThunk(
+  'subjectDetail/deleteQuestion',
+  async (id, { rejectWithValue }) => {
+    try {
+      const response = await testApi.deleteQuestion(id)
+      console.log('Delete Test Question Response:', response)
+      toast.success('Question deleted successfully!')
+      return id
+    } catch (error) {
+      console.error('Delete Test Question Error:', error)
+      const message = error.response?.data?.message || 'Failed to delete question'
+      toast.error(message)
+      return rejectWithValue(message)
+    }
+  }
+)
+
 export const createSubjectTest = createAsyncThunk(
   'subjectDetail/createTest',
   async (testData, { rejectWithValue }) => {
@@ -412,7 +480,8 @@ const subjectDetailSlice = createSlice({
     lectures: [],
     topics: [],
     tests: [],
-    mcqs: {}, // Object with testId as key and array of MCQs as value
+    mcqs: {}, // Object with testId as key and array of MCQs as value (legacy)
+    questions: {}, // Object with testId as key and array of questions as value
     pdfs: {}, // Object with lectureId as key and array of PDFs as value
     isLoading: false,
     error: null
@@ -436,6 +505,10 @@ const subjectDetailSlice = createSlice({
     setMCQs: (state, action) => {
       const { testId, mcqs } = action.payload
       state.mcqs[testId] = mcqs
+    },
+    setQuestions: (state, action) => {
+      const { testId, questions } = action.payload
+      state.questions[testId] = questions
     },
     setPdfs: (state, action) => {
       const { lectureId, pdfs } = action.payload
@@ -583,6 +656,42 @@ const subjectDetailSlice = createSlice({
         // Find and remove MCQ from all tests
         Object.keys(state.mcqs).forEach(testId => {
           state.mcqs[testId] = state.mcqs[testId].filter(mcq => mcq.id !== action.payload)
+        })
+      })
+      
+      // Fetch Questions
+      .addCase(fetchTestQuestions.fulfilled, (state, action) => {
+        const { testId, questions } = action.payload
+        state.questions[testId] = questions
+      })
+      
+      // Create Question
+      .addCase(createTestQuestion.fulfilled, (state, action) => {
+        const question = action.payload
+        const testId = question.test_id
+        if (!state.questions[testId]) {
+          state.questions[testId] = []
+        }
+        state.questions[testId].push(question)
+      })
+      
+      // Update Question
+      .addCase(updateTestQuestion.fulfilled, (state, action) => {
+        const updatedQuestion = action.payload
+        const testId = updatedQuestion.test_id
+        if (state.questions[testId]) {
+          const index = state.questions[testId].findIndex(q => q.id === updatedQuestion.id)
+          if (index !== -1) {
+            state.questions[testId][index] = updatedQuestion
+          }
+        }
+      })
+      
+      // Delete Question
+      .addCase(deleteTestQuestion.fulfilled, (state, action) => {
+        const questionId = action.payload
+        Object.keys(state.questions).forEach(testId => {
+          state.questions[testId] = state.questions[testId].filter(q => q.id !== questionId)
         })
       })
       

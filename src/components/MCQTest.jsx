@@ -94,7 +94,7 @@ const MCQTest = ({
   const handleSubmitTest = async () => {
     try {
       await dispatch(submitTest({
-        testId: test.id,
+        test_id: test.id,
         answers: currentAnswers,
       }))
       setTestCompleted(true)

@@ -13,7 +13,15 @@ import {
   Button,
   CircularProgress,
   Divider,
-  TextField
+  TextField,
+  FormControl,
+  InputLabel,
+  Select,
+  MenuItem,
+  Radio,
+  RadioGroup,
+  FormControlLabel,
+  FormLabel
 } from '@mui/material';
 import { 
   ArrowBack as ArrowBackIcon,
@@ -52,7 +60,11 @@ import {
   fetchSubjectMCQs,
   createSubjectMCQ,
   updateSubjectMCQ,
-  deleteSubjectMCQ
+  deleteSubjectMCQ,
+  fetchTestQuestions,
+  createTestQuestion,
+  updateTestQuestion,
+  deleteTestQuestion
 } from '../../store/slices/subjectDetailSlice';
 import CustomDialog from '../../components/CustomDialog';
 import { toast } from 'react-toastify';
@@ -123,8 +135,10 @@ const SubjectDetail = () => {
   
   const [mcqFormData, setMcqFormData] = useState({
     question: '',
+    type: 'mcq', // 'mcq', 'true_false', 'open_ended'
     options: ['', '', '', ''],
     correctOption: 0,
+    correctAnswer: '', // For open-ended questions
     marks: 1,
     testId: null
   });
@@ -137,7 +151,12 @@ const SubjectDetail = () => {
   });
 
   // Get data from Redux store
-  const { lectures, topics, tests, mcqs, pdfs, isLoading: subjectDetailLoading } = useSelector(state => state.subjectDetail);
+  const { lectures, topics, tests, mcqs, questions, pdfs, isLoading: subjectDetailLoading } = useSelector(state => state.subjectDetail);
+  
+  // Debug: Log lectures state changes
+  useEffect(() => {
+    console.log('Lectures state updated:', lectures);
+  }, [lectures]);
 
   // Fetch subject details if not available
   useEffect(() => {
@@ -161,10 +180,22 @@ const SubjectDetail = () => {
   // Fetch lectures and tests when subject is available
   useEffect(() => {
     if (id) {
+      console.log('Fetching lectures and tests for subject:', id);
       dispatch(fetchSubjectLectures(id));
       dispatch(fetchSubjectTests(id));
     }
   }, [dispatch, id]);
+
+  // Fetch questions for each test
+  useEffect(() => {
+    if (tests && tests.length > 0) {
+      tests.forEach(test => {
+        if (!questions[test.id]) {
+          dispatch(fetchTestQuestions(test.id));
+        }
+      });
+    }
+  }, [tests, questions, dispatch]);
 
   // Handle tab change
   const handleTabChange = (event, newValue) => {
@@ -264,19 +295,23 @@ const SubjectDetail = () => {
       setSelectedItem({...mcq, testId});
       setMcqFormData({
         question: mcq.question,
+        type: mcq.type || 'mcq',
         options: mcq.options || ['', '', '', ''],
         correctOption: mcq.correctOption || 0,
+        correctAnswer: mcq.correctAnswer || '',
         marks: mcq.marks || 1,
-        testId: testId
+        test_id: parseInt(testId) // Ensure test_id is an integer
       });
     } else {
       setSelectedItem({testId});
       setMcqFormData({
         question: '',
+        type: 'mcq',
         options: ['', '', '', ''],
         correctOption: 0,
+        correctAnswer: '',
         marks: 1,
-        testId: testId
+        test_id: parseInt(testId) // Ensure test_id is an integer
       });
     }
     setOpenMcqDialog(true);
@@ -425,25 +460,62 @@ const SubjectDetail = () => {
   // Save MCQ
   const handleSaveMcq = async () => {
     try {
+      // Prepare question data based on type to match backend validation
+      const questionData = {
+        test_id: parseInt(mcqFormData.test_id), // Convert to integer
+        question: mcqFormData.question,
+        type: mcqFormData.type,
+        marks: mcqFormData.marks
+      };
+
+      // Handle different question types based on backend requirements
+      if (mcqFormData.type === 'mcq') {
+        questionData.options = mcqFormData.options;
+        // Convert numeric option (0,1,2,3) to letter (A,B,C,D)
+        const optionLetters = ['A', 'B', 'C', 'D'];
+        questionData.correct_answer = optionLetters[mcqFormData.correctOption] || 'A';
+      } else if (mcqFormData.type === 'true_false') {
+        questionData.options = ['True', 'False'];
+        questionData.correct_answer = mcqFormData.correctOption === 0 ? 'A' : 'B'; // True=A, False=B
+      } else if (mcqFormData.type === 'open_ended') {
+        questionData.correct_answer = mcqFormData.correctAnswer || 'Expected answer not provided';
+      }
+
+      // Debug: Log the data being sent
+      console.log('Sending question data:', questionData);
+      console.log('Form data:', mcqFormData);
+
       if (dialogMode === 'create') {
-        await dispatch(createSubjectMCQ(mcqFormData)).unwrap();
+        await dispatch(createTestQuestion(questionData)).unwrap();
       } else {
-        await dispatch(updateSubjectMCQ({
+        await dispatch(updateTestQuestion({
           id: selectedItem.id,
-          mcqData: mcqFormData
+          questionData: questionData
         })).unwrap();
       }
       
       setOpenMcqDialog(false);
       setMcqFormData({
         question: '',
+        type: 'mcq',
         options: ['', '', '', ''],
         correctOption: 0,
+        correctAnswer: '',
         marks: 1,
-        testId: null
+        test_id: null
       });
+      toast.success('Question saved successfully!');
     } catch (error) {
-      console.error('Error saving MCQ:', error);
+      console.error('Error saving question:', error);
+      const errorMessage = error.response?.data?.message || 'Failed to save question';
+      const validationErrors = error.response?.data?.errors;
+      
+      if (validationErrors && validationErrors.length > 0) {
+        const errorDetails = validationErrors.map(err => `${err.path}: ${err.msg}`).join(', ');
+        toast.error(`Validation failed: ${errorDetails}`);
+      } else {
+        toast.error(errorMessage);
+      }
     }
   };
   
@@ -469,20 +541,21 @@ const SubjectDetail = () => {
     }
   };
   
-  // Delete MCQ
-  const handleDeleteMcq = async (testId, mcqId) => {
+  // Delete Question
+  const handleDeleteMcq = async (testId, questionId) => {
     if (window.confirm('Are you sure you want to delete this question?')) {
       try {
-        await dispatch(deleteSubjectMCQ(mcqId)).unwrap();
+        await dispatch(deleteTestQuestion(questionId)).unwrap();
       } catch (error) {
-        console.error('Error deleting MCQ:', error);
+        console.error('Error deleting question:', error);
       }
     }
   };
   
   // Handle drag and drop for lectures
-  const handleTopicDragEnd = async (result) => {
+  const handleLectureDragEnd = async (result) => {
     console.log('Drag event triggered:', result);
+    console.log('Current lectures state:', lectures);
     
     if (!result.destination) {
       console.log('No destination, drag cancelled');
@@ -490,6 +563,11 @@ const SubjectDetail = () => {
     }
     
     console.log('Drag result:', result);
+    
+    if (!lectures || lectures.length === 0) {
+      console.log('No lectures to reorder');
+      return;
+    }
     
     const reorderedLectures = Array.from(lectures || []);
     const [reorderedLecture] = reorderedLectures.splice(result.source.index, 1);
@@ -506,7 +584,7 @@ const SubjectDetail = () => {
     try {
       // Call API to reorder lectures
       await dispatch(reorderSubjectLectures({
-        subject_id: id,
+        subjectId: id,
         lectureOrder: lecturesWithUpdatedOrder
       })).unwrap();
       
@@ -536,6 +614,18 @@ const SubjectDetail = () => {
   const handleMcqInputChange = (e) => {
     const { name, value } = e.target;
     setMcqFormData(prev => ({...prev, [name]: value}));
+  };
+
+  const handleQuestionTypeChange = (e) => {
+    const type = e.target.value;
+    setMcqFormData(prev => ({
+      ...prev,
+      type: type,
+      // Reset options and correct answer when type changes
+      options: type === 'mcq' ? ['', '', '', ''] : type === 'true_false' ? ['True', 'False'] : [],
+      correctOption: 0,
+      correctAnswer: ''
+    }));
   };
   
   const handleMcqOptionChange = (index, value) => {
@@ -625,31 +715,37 @@ const SubjectDetail = () => {
              </Button>
            </Box>
           
-                     <DragDropContext onDragEnd={handleTopicDragEnd}>
-             <Droppable droppableId="lectures">
-               {(provided) => (
-                 <Box {...provided.droppableProps} ref={provided.innerRef}>
-                   {!lectures || lectures.length === 0 ? (
-                     <Typography variant="body1" color="text.secondary" sx={{ my: 2 }}>
-                       No lectures available. Add a lecture to get started.
-                     </Typography>
-                   ) : (
-                     [...(lectures || [])].sort((a, b) => a.order - b.order).map((lecture, index) => (
-                       <Draggable key={lecture.id} draggableId={lecture.id.toString()} index={index}>
+                                          <DragDropContext onDragEnd={handleLectureDragEnd}>
+                       <Droppable droppableId="lectures">
                          {(provided) => (
-                           <Card
-                             ref={provided.innerRef}
-                             {...provided.draggableProps}
-                             sx={{ 
-                               mb: 2, 
-                               position: 'relative', 
-                               cursor: 'pointer',
-                               transition: 'all 0.2s ease',
-                               '&:hover': {
-                                 transform: 'translateY(-2px)',
-                                 boxShadow: 3
-                               }
-                             }}
+                           <Box {...provided.droppableProps} ref={provided.innerRef}>
+                             {!lectures || lectures.length === 0 ? (
+                               <Typography variant="body1" color="text.secondary" sx={{ my: 2 }}>
+                                 No lectures available. Add a lecture to get started.
+                               </Typography>
+                             ) : (
+                               [...(lectures || [])].sort((a, b) => a.order - b.order).map((lecture, index) => (
+                                 <Draggable key={lecture.id} draggableId={lecture.id.toString()} index={index}>
+                                   {(provided, snapshot) => (
+                                                        <Card
+                               ref={provided.innerRef}
+                               {...provided.draggableProps}
+                               sx={{ 
+                                 mb: 2, 
+                                 position: 'relative', 
+                                 cursor: 'pointer',
+                                 transition: 'all 0.2s ease',
+                                 transform: snapshot.isDragging ? 'rotate(5deg)' : 'none',
+                                 boxShadow: snapshot.isDragging ? 8 : 1,
+                                 '&:hover': {
+                                   transform: snapshot.isDragging ? 'rotate(5deg)' : 'translateY(-2px)',
+                                   boxShadow: snapshot.isDragging ? 8 : 3
+                                 },
+                                 '&:active': {
+                                   transform: 'scale(0.98)',
+                                   boxShadow: 1
+                                 }
+                               }}
                              onClick={() => navigate(`/admin/subjects/${id}/lectures/${lecture.id}`)}
                            >
                              <CardContent>
@@ -746,7 +842,7 @@ const SubjectDetail = () => {
                           Passing Score: {test.passingScore}%
                         </Typography>
                         <Typography variant="body2">
-                          Questions: {(mcqs[test.id] || []).length}
+                          Questions: {(questions[test.id] || []).length}
                         </Typography>
                       </Box>
                     </Box>
@@ -774,7 +870,7 @@ const SubjectDetail = () => {
                   <Box>
                     <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
                       <Typography variant="subtitle1">
-                        Questions ({(mcqs[test.id] || []).length})
+                        Questions ({(questions[test.id] || []).length})
                       </Typography>
                       <Button 
                         startIcon={<AddIcon />}
@@ -784,21 +880,39 @@ const SubjectDetail = () => {
                       </Button>
                     </Box>
                     
-                    {(mcqs[test.id] || []).length === 0 ? (
+                    {(questions[test.id] || []).length === 0 ? (
                       <Typography variant="body2" color="text.secondary">
                         No questions added yet.
                       </Typography>
                     ) : (
-                      (mcqs[test.id] || []).map((mcq, mcqIndex) => (
-                        <Card key={mcq.id} variant="outlined" sx={{ mb: 2, p: 2 }}>
-                          <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
-                            <Typography variant="subtitle2" gutterBottom>
-                              Q{mcqIndex + 1}. {mcq.question}
-                            </Typography>
+                      (questions[test.id] || []).map((question, questionIndex) => (
+                        <Card key={question.id} variant="outlined" sx={{ mb: 2, p: 2 }}>
+                          <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+                            <Box sx={{ flexGrow: 1 }}>
+                              <Typography variant="subtitle2" gutterBottom>
+                                Q{questionIndex + 1}. {question.question}
+                              </Typography>
+                              <Box sx={{ 
+                                display: 'inline-block',
+                                px: 1, 
+                                py: 0.5, 
+                                borderRadius: 1, 
+                                bgcolor: question.type === 'mcq' ? 'primary.light' : 
+                                        question.type === 'true_false' ? 'secondary.light' : 
+                                        'success.light',
+                                color: 'white',
+                                fontSize: '0.75rem',
+                                mb: 1
+                              }}>
+                                {question.type === 'mcq' ? 'MCQ' : 
+                                 question.type === 'true_false' ? 'T/F' : 
+                                 'Open'}
+                              </Box>
+                            </Box>
                             <Box>
                               <Button
                                 size="small"
-                                onClick={() => handleOpenMcqDialog('edit', mcq, test.id)}
+                                onClick={() => handleOpenMcqDialog('edit', question, test.id)}
                                 sx={{ mr: 1 }}
                               >
                                 Edit
@@ -806,7 +920,7 @@ const SubjectDetail = () => {
                               <Button
                                 size="small"
                                 color="error"
-                                onClick={() => handleDeleteMcq(test.id, mcq.id)}
+                                onClick={() => handleDeleteMcq(test.id, question.id)}
                               >
                                 Delete
                               </Button>
@@ -814,24 +928,51 @@ const SubjectDetail = () => {
                           </Box>
                           
                           <Box sx={{ mt: 1 }}>
-                            {(mcq.options || []).map((option, index) => (
+                            {question.type === 'mcq' && (question.options || []).map((option, index) => (
                               <Typography
                                 key={index}
                                 variant="body2"
                                 sx={{
                                   mb: 0.5,
-                                  color: mcq.correctOption === index ? 'success.main' : 'text.primary',
-                                  fontWeight: mcq.correctOption === index ? 'bold' : 'normal',
+                                  color: question.correctOption === index ? 'success.main' : 'text.primary',
+                                  fontWeight: question.correctOption === index ? 'bold' : 'normal',
                                 }}
                               >
                                 {String.fromCharCode(65 + index)}. {option}
-                                {mcq.correctOption === index && ' ✓'}
+                                {question.correctOption === index && ' ✓'}
                               </Typography>
                             ))}
+                            
+                            {question.type === 'true_false' && (
+                              <Typography 
+                                variant="body2" 
+                                color="success.main"
+                                sx={{ fontWeight: 'bold', mb: 0.5 }}
+                              >
+                                Correct Answer: {question.correctOption === 0 ? 'True' : 'False'} ✓
+                              </Typography>
+                            )}
+                            
+                            {question.type === 'open_ended' && (
+                              <Typography 
+                                variant="body2" 
+                                color="text.secondary"
+                                sx={{ fontStyle: 'italic', mb: 0.5 }}
+                              >
+                                Open-ended question - Manual grading required
+                                {question.correctAnswer && (
+                                  <Box sx={{ mt: 1 }}>
+                                    <Typography variant="caption" color="text.secondary">
+                                      Expected: {question.correctAnswer}
+                                    </Typography>
+                                  </Box>
+                                )}
+                              </Typography>
+                            )}
                           </Box>
                           
                           <Typography variant="caption" color="text.secondary">
-                            Marks: {mcq.marks}
+                            Marks: {question.marks}
                           </Typography>
                         </Card>
                       ))
@@ -948,7 +1089,7 @@ const SubjectDetail = () => {
         }
       />
       
-      {/* MCQ Dialog */}
+      {/* Enhanced Question Dialog */}
       <CustomDialog
         open={openMcqDialog}
         onClose={() => setOpenMcqDialog(false)}
@@ -956,6 +1097,21 @@ const SubjectDetail = () => {
         maxWidth="md"
         content={
           <Box sx={{ pt: 1 }}>
+            {/* Question Type Selection */}
+            <FormControl fullWidth margin="normal">
+              <InputLabel>Question Type</InputLabel>
+              <Select
+                value={mcqFormData.type}
+                onChange={handleQuestionTypeChange}
+                label="Question Type"
+              >
+                <MenuItem value="mcq">Multiple Choice (MCQ)</MenuItem>
+                <MenuItem value="true_false">True/False</MenuItem>
+                <MenuItem value="open_ended">Open-ended Question</MenuItem>
+              </Select>
+            </FormControl>
+
+            {/* Question Text */}
             <TextField
               fullWidth
               label="Question"
@@ -964,35 +1120,78 @@ const SubjectDetail = () => {
               onChange={handleMcqInputChange}
               required
               margin="normal"
+              multiline
+              rows={3}
             />
             
-            <Typography variant="subtitle1" sx={{ mt: 2, mb: 1 }}>
-              Options
-            </Typography>
-            
-            {mcqFormData.options.map((option, index) => (
-              <Box key={index} sx={{ display: 'flex', alignItems: 'center', mb: 1 }}>
-                <Typography sx={{ mr: 1, width: '20px' }}>
-                  {String.fromCharCode(65 + index)}.
+            {/* Dynamic Content Based on Question Type */}
+            {mcqFormData.type === 'mcq' && (
+              <>
+                <Typography variant="subtitle1" sx={{ mt: 2, mb: 1 }}>
+                  Options
+                </Typography>
+                
+                {mcqFormData.options.map((option, index) => (
+                  <Box key={index} sx={{ display: 'flex', alignItems: 'center', mb: 1 }}>
+                    <Typography sx={{ mr: 1, width: '20px' }}>
+                      {String.fromCharCode(65 + index)}.
+                    </Typography>
+                    <TextField
+                      fullWidth
+                      size="small"
+                      value={option}
+                      onChange={(e) => handleMcqOptionChange(index, e.target.value)}
+                      placeholder={`Option ${String.fromCharCode(65 + index)}`}
+                    />
+                    <Button
+                      size="small"
+                      variant={mcqFormData.correctOption === index ? 'contained' : 'outlined'}
+                      color="success"
+                      onClick={() => setMcqFormData({...mcqFormData, correctOption: index})}
+                      sx={{ ml: 1 }}
+                    >
+                      Correct
+                    </Button>
+                  </Box>
+                ))}
+              </>
+            )}
+
+            {mcqFormData.type === 'true_false' && (
+              <>
+                <Typography variant="subtitle1" sx={{ mt: 2, mb: 1 }}>
+                  Select Correct Answer
+                </Typography>
+                <FormControl component="fieldset">
+                  <RadioGroup
+                    value={mcqFormData.correctOption}
+                    onChange={(e) => setMcqFormData({...mcqFormData, correctOption: parseInt(e.target.value)})}
+                  >
+                    <FormControlLabel value={0} control={<Radio />} label="True" />
+                    <FormControlLabel value={1} control={<Radio />} label="False" />
+                  </RadioGroup>
+                </FormControl>
+              </>
+            )}
+
+            {mcqFormData.type === 'open_ended' && (
+              <>
+                <Typography variant="subtitle1" sx={{ mt: 2, mb: 1 }}>
+                  Expected Answer (Optional)
                 </Typography>
                 <TextField
                   fullWidth
-                  size="small"
-                  value={option}
-                  onChange={(e) => handleMcqOptionChange(index, e.target.value)}
-                  placeholder={`Option ${String.fromCharCode(65 + index)}`}
+                  label="Correct Answer"
+                  name="correctAnswer"
+                  value={mcqFormData.correctAnswer}
+                  onChange={handleMcqInputChange}
+                  margin="normal"
+                  multiline
+                  rows={2}
+                  placeholder="Enter the expected answer or key points..."
                 />
-                <Button
-                  size="small"
-                  variant={mcqFormData.correctOption === index ? 'contained' : 'outlined'}
-                  color="success"
-                  onClick={() => setMcqFormData({...mcqFormData, correctOption: index})}
-                  sx={{ ml: 1 }}
-                >
-                  Correct
-                </Button>
-              </Box>
-            ))}
+              </>
+            )}
             
             <TextField
               label="Marks"
@@ -1015,15 +1214,17 @@ const SubjectDetail = () => {
               onClick={handleSaveMcq}
               disabled={
                 !mcqFormData.question ||
-                !mcqFormData.options.every(option => option.trim()) ||
-                mcqFormData.marks < 1
+                mcqFormData.marks < 1 ||
+                (mcqFormData.type === 'mcq' && !mcqFormData.options.every(option => option.trim())) ||
+                (mcqFormData.type === 'true_false' && mcqFormData.correctOption === null) ||
+                (mcqFormData.type === 'open_ended' && !mcqFormData.correctAnswer.trim())
               }
             >
               {dialogMode === 'create' ? 'Add Question' : 'Update Question'}
             </Button>
           </>
         }
-             />
+      />
        
        {/* Lecture Dialog */}
        <CustomDialog

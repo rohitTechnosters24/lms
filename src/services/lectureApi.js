@@ -13,7 +13,7 @@ const lectureApi = {
 
   // Get lectures by subject using query parameters
   getLecturesBySubject: (subjectId) => {
-    return api.get('/read/lecture', { params: { subject_id: subjectId } })
+    return api.get(`/read/lecture/?${subjectId}`)
   },
 
   // Search lectures
